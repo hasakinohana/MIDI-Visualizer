@@ -8,14 +8,15 @@ interface MidiCanvasProps {
   palette: string[];
   width: number;
   height: number;
+  seekTrigger: number; // Incrementing counter to force redraws on seek
 }
 
 const NOTE_HEIGHT = 10;
 const PIXELS_PER_SECOND = 100;
 
-const MidiCanvas: React.FC<MidiCanvasProps> = ({ midiData, playState, palette, width, height }) => {
+const MidiCanvas: React.FC<MidiCanvasProps> = ({ midiData, playState, palette, width, height, seekTrigger }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const requestRef = useRef<number>();
+  const requestRef = useRef<number | null>(null);
 
   const draw = () => {
     const canvas = canvasRef.current;
@@ -95,14 +96,14 @@ const MidiCanvas: React.FC<MidiCanvasProps> = ({ midiData, playState, palette, w
     if (playState === PlayState.PLAYING) {
       requestRef.current = requestAnimationFrame(draw);
     } else {
-      // Draw once to update state (e.g. pause)
+      // Draw once to update state (e.g. pause or seek)
       requestAnimationFrame(draw);
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     }
     return () => {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
-  }, [playState, midiData, palette]);
+  }, [playState, midiData, palette, seekTrigger]);
 
   // Initial draw
   useEffect(() => {

@@ -3,6 +3,7 @@ import * as Tone from 'tone';
 import { Midi } from '@tonejs/midi';
 import { Upload, Play, Pause, Square, Terminal, Cpu, Activity, Music } from 'lucide-react';
 import MidiCanvas from './components/MidiCanvas';
+import ProgressBar from './components/ProgressBar';
 import { analyzeMidiStructure } from './services/geminiService';
 import { MidiData, PlayState, AnalysisResult } from './types';
 
@@ -19,6 +20,7 @@ const App: React.FC = () => {
     "System ready. Awaiting MIDI interruption..."
   ]);
   const [synths, setSynths] = useState<Tone.PolySynth[]>([]);
+  const [seekTrigger, setSeekTrigger] = useState(0);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -142,6 +144,11 @@ const App: React.FC = () => {
     addLog("Execution Halted (HLT)");
   };
 
+  const handleSeek = (time: number) => {
+    Tone.Transport.seconds = time;
+    setSeekTrigger(prev => prev + 1); // Force redraw of canvas even if paused
+  };
+
   return (
     <div className="min-h-screen bg-neutral-950 text-green-500 font-mono p-4 md:p-8 flex flex-col gap-6">
       {/* Header Area */}
@@ -258,12 +265,23 @@ const App: React.FC = () => {
                         palette={analysis ? analysis.palette : DEFAULT_PALETTE}
                         width={800} // Logical width, responsive via CSS
                         height={400}
+                        seekTrigger={seekTrigger}
                     />
                 </div>
             </div>
 
+            {/* Progress Bar */}
+            <div className="bg-neutral-900 rounded-lg border border-green-900/50 p-4">
+              <ProgressBar 
+                duration={midiData?.duration || 0}
+                playState={playState}
+                onSeek={handleSeek}
+                palette={analysis ? analysis.palette : DEFAULT_PALETTE}
+              />
+            </div>
+
             {/* Terminal Log */}
-            <div className="h-48 border border-green-900 bg-black font-mono text-xs p-4 overflow-y-auto rounded shadow-inner">
+            <div className="h-32 border border-green-900 bg-black font-mono text-xs p-4 overflow-y-auto rounded shadow-inner">
                 {logs.map((log, i) => (
                     <div key={i} className="mb-1 opacity-80 hover:opacity-100 transition-opacity">
                         <span className="text-green-700 mr-2">{'>'}</span>
