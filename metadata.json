@@ -1,0 +1,5 @@
+{
+  "name": "ASM-Vibe MIDI Visualizer",
+  "description": "A retro-styled MIDI visualization tool that uses Gemini AI to generate color palettes and mood descriptions based on the musical structure. Features a MASM-inspired aesthetic with high-performance canvas rendering.",
+  "requestFramePermissions": []
+}
